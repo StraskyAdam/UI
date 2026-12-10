@@ -11,7 +11,8 @@
 		"description": "{{appDescription}}",
 		"sourceTemplate": {
 			"id": "servicecatalog.connectivityComponentForManifest",
-			"version": "0.0.0"
+			"version": "0.0.0",
+			"toolsId": "74ed1e8d-e468-49c4-afc7-07ba8a63a428"
 		},
 		"crossNavigation": {
 			"inbounds": {
@@ -416,5 +417,9 @@
 			"$XSAPPNAME.write",
 			"$XSAPPNAME.admin"
 		]
+	},
+	"sap.cloud": {
+		"public": true,
+		"service": "com.takeda.accrual-approuter"
 	}
 }

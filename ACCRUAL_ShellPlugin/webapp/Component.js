@@ -19,7 +19,7 @@ sap.ui.define([
 
 			//************************IMPORTANT NOTE:***********************************************************
 			// CODE FOR SAP Web Analytics. Enable it before deploying in Production environment. Add Publick Key
-
+			UIComponent.prototype.init.apply(this, arguments);
 			var usr = sap.ushell.Container.getUser().getFirstName();
 
 		/*	if (usr) {

@@ -11,7 +11,7 @@
 		<Button icon="sap-icon://clear-filter" id="clearThreFilter" visible="true" tooltip="{i18n>clearFiltBtnTooltip}" press="onClearThreFilters"/>
 	</OverflowToolbar>
 	<smartFilterBar:SmartFilterBar beforeVariantFetch="beforeVariantSave" afterVariantLoad="afterVariantLoad" id="smartFilterBarThre"
-		smartVariant="__SVM023" useToolbar="false" entitySet="thresholdParameters" liveMode="false" persistencyKey="SmartFilter_Explored2"
+		useToolbar="false" entitySet="thresholdParameters" liveMode="false" persistencyKey="SmartFilter_Explored2"
 		visible="{filterShown}" assignedFiltersChanged="onAssignedFiltersChanged" showFilterConfiguration="false">
 		<smartFilterBar:controlConfiguration>
 			<smartFilterBar:ControlConfiguration key="FilterFieldThre0" index="0" label="{i18n>PoNum}" groupId="_BASIC" width="100px"
@@ -245,40 +245,6 @@
 						<Text id="totalUSDAmountThr" text="{TOTWRKCOMPAMT_USD_CHAR}"/>
 					</t:template>
 				</t:Column>
-				<!--Goods Receipt to Date -->
-				<!--<t:Column width="11rem" hAlign="Right" sortProperty="GRVALUE" filterProperty="GRVALUE">-->
-				<!--	<t:customData>-->
-				<!--		<core:CustomData key="p13nData" value='\{"columnKey": "GRVALUE","columnIndex":"16","leadingProperty": "GRVALUE"}'/>-->
-				<!--	</t:customData>-->
-				<!--	<Label text="{i18n>Goods}" textAlign="Right" wrapping="true" class="tileSubText2"/>-->
-				<!--	<t:template>-->
-				<!--		<Text text="{parts:[ 'userModel>/', 'GRVALUE', 'POCURRENCY' ], formatter:'.formatter.formatCurrencyWithCode'}"/>-->
-				<!--	</t:template>-->
-				<!--</t:Column>-->
-				<!--MVP2 changes Start of Code-->
-				<!--GRVALUE USD-->
-				<!--<t:Column width="8rem" hAlign="Right" sortProperty="GRVALUE_USD" filterProperty="GRVALUE_USD">-->
-				<!--	<t:customData>-->
-				<!--		<core:CustomData key="p13nData" value='\{"columnKey": "GRVALUE_USD","columnIndex":"17","leadingProperty": "GRVALUE_USD"}'/>-->
-				<!--	</t:customData>-->
-				<!--	<Label text="{i18n>gr_usd}" textAlign="Right" wrapping="true" class="tileSubText2"/>-->
-				<!--	<t:template>-->
-				<!--		<Text text="{parts:[ 'userModel>/', 'GRVALUE_USD'], formatter:'.formatter.formatCurrencyUSD'}"/>-->
-				<!--	</t:template>-->
-				<!--</t:Column>-->
-				<!--MVP2 changes End of Code-->
-				<!--Purchasing Unit-->
-				<!--<t:Column width="8rem" sortProperty="PURCHASINGUNIT" filterProperty="PURCHASINGUNIT"-->
-				<!--	visible="{path:'userRoleDataModel>/', formatter:'.formatter.userRoleVisibility'}">-->
-				<!--	<t:customData>-->
-				<!--		<core:CustomData key="p13nData" value='\{"columnKey": "PURCHASINGUNIT","columnIndex":"13","leadingProperty": "PURCHASINGUNIT"}'/>-->
-				<!--	</t:customData>-->
-				<!--	<Label text="{i18n>purchasingUnit}" wrapping="true" class="tileSubText2"/>-->
-				<!--	<t:template>-->
-				<!--		<Text text="{path:'PURCHASINGUNIT'}"/>-->
-				<!--	</t:template>-->
-				<!--</t:Column>-->
-				<!--Management Unit-->
 				<t:Column width="8rem" sortProperty="MANAGEUNIT" filterProperty="MANAGEUNIT">
 					<!--visible="{path:'userRoleDataModel>/', formatter:'.formatter.userRoleVisibility'}">-->
 					<t:customData>
@@ -289,17 +255,6 @@
 						<Text text="{path:'MANAGEUNIT'}"/>
 					</t:template>
 				</t:Column>
-				<!--Invoice Amount to Date-->
-				<!--<t:Column width="9rem" hAlign="Right" sortProperty="INVVALUE" filterProperty="INVVALUE">
-					<t:customData>
-						<core:CustomData key="p13nData" value='\{"columnKey": "INVVALUE,POCURRENCY","columnIndex":"17","leadingProperty": "INVVALUE"}'/>
-					</t:customData>
-					<Label text="{i18n>InvoicePO}" textAlign="Right" wrapping="true" class="tileSubText2"/>
-					<t:template>
-						<Text text="{parts:[ 'userModel>/', 'INVVALUE', 'POCURRENCY' ], formatter:'.formatter.formatCurrencyWithCode'}"
-							id="idInvoiceAmountToDateThre"/>
-					</t:template>
-				</t:Column>-->
 				<t:Column width="9rem" hAlign="Right" sortProperty="INVVALUE" filterProperty="INVVALUE">
 					<t:customData>
 						<core:CustomData key="p13nData" value='\{"columnKey": "INVVALUE,POCURRENCY","columnIndex":"18","leadingProperty": "INVVALUE"}'/>
@@ -495,17 +450,6 @@
 						<Text text="{path:'POCREATEDAT',formatter:'.formatter.workDateFormat'}"/>
 					</t:template>
 				</t:Column>
-				<!--PS Type-->
-				<!--<t:Column width="6rem" sortProperty="PSTYPE_TEXT" filterProperty="PSTYPE_TEXT">-->
-				<!--	<t:customData>-->
-				<!--		<core:CustomData key="p13nData" value='\{"columnKey": "PSTYPE_TEXT","columnIndex":"35","leadingProperty": "PSTYPE_TEXT"}'/>-->
-				<!--	</t:customData>-->
-				<!--	<Label text="{i18n>Type}" class="tileSubText2"/>-->
-				<!--	<t:template>-->
-				<!--<Text text="{path:'PSTYPE',formatter:'.formatter.typeFormat'}"/>-->
-				<!--		<Text text="{PSTYPE_TEXT}"/>-->
-				<!--	</t:template>-->
-				<!--</t:Column>-->
 				<!--Activity Numbert-->
 					<t:Column width="8rem" sortProperty="ZACTIVITYNBR" filterProperty="ZACTIVITYNBR">
 						<t:customData>
@@ -572,7 +516,7 @@
 			press="onClearThreMatFilter"/>
 	</OverflowToolbar>
 	<smartFilterBar:SmartFilterBar beforeVariantFetch="beforeVariantSave" afterVariantLoad="afterVariantLoad" id="smartFilterBarThre2"
-		smartVariant="__SVM023" useToolbar="false" entitySet="openPOParameters" liveMode="false" persistencyKey="SmartFilter_Explored23"
+		useToolbar="false" entitySet="openPOParameters" liveMode="false" persistencyKey="SmartFilter_Explored23"
 		visible="{filterShown}" assignedFiltersChanged="onAssignedFiltersChanged2" showFilterConfiguration="false">
 		<smartFilterBar:controlConfiguration>
 			<smartFilterBar:ControlConfiguration key="FilterFieldThresh0" index="0" label="{i18n>PoNum}" groupId="_BASIC" width="100px"
@@ -771,17 +715,6 @@
 						<Text text="{parts:[ 'userModel>/', 'GRVALUE_USD'], formatter:'.formatter.formatCurrencyUSD'}"/>
 					</t:template>
 				</t:Column>
-				<!--MVP2 changes End of Code-->
-				<!--Invoice Amount to   Date  -->
-				<!--<t:Column width="10rem" hAlign="Right" sortProperty="INVVALUE" filterProperty="INVVALUE">
-					<t:customData>
-						<core:CustomData key="p13nData" value='\{"columnKey": "INVVALUE","columnIndex":"14","leadingProperty": "INVVALUE"}'/>
-					</t:customData>
-					<Label text="{i18n>InvoicePO}" textAlign="Right" wrapping="true" class="tileSubText2"/>
-					<t:template>
-						<Text text="{parts:[ 'userModel>/', 'INVVALUE', 'POCURRENCY' ], formatter:'.formatter.formatCurrencyWithCode'}" id="idInvoiceAmountThre"/>
-					</t:template>
-				</t:Column>-->
 				<t:Column width="10rem" hAlign="Right" sortProperty="INVVALUE" filterProperty="INVVALUE">
 					<t:customData>
 						<core:CustomData key="p13nData" value='\{"columnKey": "INVVALUE","columnIndex":"15","leadingProperty": "INVVALUE"}'/>
@@ -867,16 +800,6 @@
 						<Text text="{parts:['CHANGED_ON' ], formatter:'.formatter.methodFormatTime'}"/>
 					</t:template>
 				</t:Column>
-				<!--Purchasing Unit-->
-				<!--<t:Column width="8rem" sortProperty="PURCHASINGUNIT" filterProperty="PURCHASINGUNIT" >-->
-				<!--	<t:customData>-->
-				<!--		<core:CustomData key="p13nData" value='\{"columnKey": "PURCHASINGUNIT","columnIndex":"16","leadingProperty": "PURCHASINGUNIT"}'/>-->
-				<!--	</t:customData>-->
-				<!--	<Label text="{i18n>purchasingUnit}" wrapping="true" class="tileSubText2"/>-->
-				<!--	<t:template>-->
-				<!--		<Text text="{path:'PURCHASINGUNIT'}"/>-->
-				<!--	</t:template>-->
-				<!--</t:Column>-->
 				<!--GL Account-->
 				<t:Column width="8rem" sortProperty="GLACCOUNT" filterProperty="GLACCOUNT">
 					<t:customData>
@@ -977,27 +900,6 @@
 						<Link text="{i18n>podetails}" id="aribaDLinkMater" press="onLinkPress"/>
 					</t:template>
 				</t:Column>
-				<!--BELOW ONES are HIDDEN-->
-				<!--StraightLine Method-->
-				<!--<t:Column width="9rem" visible="false" hAlign="Right">-->
-				<!--	<t:customData>-->
-				<!--		<core:CustomData key="p13nData" value='\{"columnKey": "STRAIGHTLINEMTHD","columnIndex":"27","leadingProperty": "STRAIGHTLINEMTHD","type": "string"}'/>-->
-				<!--	</t:customData>-->
-				<!--	<Label text="{i18n>straightlinemthd}" wrapping="true" class="tileSubText2"/>-->
-				<!--	<t:template>-->
-				<!--		<CheckBox select="onClickCheckBox" selected="{ path: 'STRAIGHTLINEMTHD', type: 'sap.ui.model.type.String' }" editable="true"/>-->
-				<!--	</t:template>-->
-				<!--</t:Column>-->
-				<!--Accrual Method-->
-				<!--<t:Column width="9rem" visible="false" sortProperty="ACCRUALMETHOD" filterProperty="ACCRUALMETHOD">-->
-				<!--	<t:customData>-->
-				<!--		<core:CustomData key="p13nData" value='\{"columnKey": "ACCRUALMETHOD","columnIndex":"28","leadingProperty": "ACCRUALMETHOD"}'/>-->
-				<!--	</t:customData>-->
-				<!--	<Label text="{i18n>Accrualmethod}" wrapping="true" class="tileSubText2"/>-->
-				<!--	<t:template>-->
-				<!--		<Text text="{path:'ACCRUALMETHOD'}"/>-->
-				<!--	</t:template>-->
-				<!--</t:Column>-->
 				<!--Purchasing Organization-->
 				<t:Column width="8rem" sortProperty="PURCHASINGORGANIZATION" filterProperty="PURCHASINGORGANIZATION" visible="false">
 					<t:customData>
@@ -1061,7 +963,6 @@
 			<Text text="{i18n>newPONumber}"/>
 		</HBox>
 		<!--MVP2 changes Start of Code-->
-		<!--<Text id="recordMat" text="The records will not save until clicked on marked as reviewed"/>-->
 		<HBox id="recordMater">
 			<core:Icon src="sap-icon://message-warning" size="0.8rem" color="#eed202" class="legendIcon"/>
 			<Text text="{i18n>notSavedText}"/>

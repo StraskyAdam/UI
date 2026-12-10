@@ -11,7 +11,7 @@
 		<Button icon="sap-icon://clear-filter" id="clearThreFilter" visible="true" tooltip="{i18n>clearFiltBtnTooltip}" press="onClearThreFilters"/>
 	</OverflowToolbar>
 	<smartFilterBar:SmartFilterBar beforeVariantFetch="beforeVariantSave" afterVariantLoad="afterVariantLoad" id="smartFilterBarThre"
-		smartVariant="__SVM023" useToolbar="false" entitySet="thresholdParameters" liveMode="false" persistencyKey="SmartFilter_Explored2"
+		 useToolbar="false" entitySet="thresholdParameters" liveMode="false" persistencyKey="SmartFilter_Explored2"
 		visible="{filterShown}" assignedFiltersChanged="onAssignedFiltersChanged" showFilterConfiguration="false">
 		<smartFilterBar:controlConfiguration>
 			<smartFilterBar:ControlConfiguration key="FilterFieldThre0" index="0" label="{i18n>PoNum}" groupId="_BASIC" width="100px"
@@ -571,7 +571,7 @@
 			press="onClearThreMatFilter"/>
 	</OverflowToolbar>
 	<smartFilterBar:SmartFilterBar beforeVariantFetch="beforeVariantSave" afterVariantLoad="afterVariantLoad" id="smartFilterBarThre2"
-		smartVariant="__SVM023" useToolbar="false" entitySet="openPOParameters" liveMode="false" persistencyKey="SmartFilter_Explored23"
+		 useToolbar="false" entitySet="openPOParameters" liveMode="false" persistencyKey="SmartFilter_Explored23"
 		visible="{filterShown}" assignedFiltersChanged="onAssignedFiltersChanged2" showFilterConfiguration="false">
 		<smartFilterBar:controlConfiguration>
 			<smartFilterBar:ControlConfiguration key="FilterFieldThresh0" index="0" label="{i18n>PoNum}" groupId="_BASIC" width="100px"

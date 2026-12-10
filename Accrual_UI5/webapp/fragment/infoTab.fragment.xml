@@ -10,7 +10,7 @@
 				<Button icon="sap-icon://clear-filter" id="clearExclFilter" visible="true" tooltip="{i18n>clearFiltBtnTooltip}" press="onClearExclFilters"/>
 		</OverflowToolbar>
 		<smartFilterBar:SmartFilterBar beforeVariantFetch="beforeVariantSave" afterVariantLoad="afterVariantLoad" id="smartFilterBarInfo"
-			smartVariant="__SVM02" useToolbar="false" entitySet="exclusionPO" liveMode="false" persistencyKey="SmartFilter_Explored2"
+			 useToolbar="false" entitySet="exclusionPO" liveMode="false" persistencyKey="SmartFilter_Explored2"
 			visible="{filterShown}" assignedFiltersChanged="onAssignedFiltersChanged" showFilterConfiguration="false">
 			<smartFilterBar:controlConfiguration>
 				<smartFilterBar:ControlConfiguration key="FilterField0" index="0" label="{i18n>PoNum}" groupId="_BASIC" width="100px"

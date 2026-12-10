@@ -803,7 +803,7 @@ sap.ui.define([
 			// Get the User Access
 			if (oUserAccessModel.results.length > 0) {
 				var access = oUserAccessModel.results[0].USER_ROLE;
-				if (access === "TBS" || access === "Admin") {
+				if (access === "GF CoE" || access === "Admin") {
 					editable = true;
 
 				} else {

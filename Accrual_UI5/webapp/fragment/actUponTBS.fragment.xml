@@ -8,7 +8,7 @@
 			<Button icon="sap-icon://clear-filter" id="clearTBSFilter" visible="true" tooltip="{i18n>clearFiltBtnTooltip}" press="onClearTBSFilters"/>
 		</OverflowToolbar>
 		<smartFilterBar:SmartFilterBar beforeVariantFetch="beforeVariantSave" afterVariantLoad="afterVariantLoad" id="smartFilterBarTBSact"
-			smartVariant="__SVM03" useToolbar="false" entitySet="openPOParameters" liveMode="false" persistencyKey="SmartFilter_Explored"
+			useToolbar="false" entitySet="openPOParameters" liveMode="false" persistencyKey="SmartFilter_Explored"
 			visible="{filterShown}" assignedFiltersChanged="onAssignedFiltersChanged" showFilterConfiguration="false">
 			<smartFilterBar:controlConfiguration>
 				<smartFilterBar:ControlConfiguration key="MyOwnTBSFilterField0" index="0" label="{i18n>PoNum}" groupId="_BASIC" width="100px"
@@ -570,7 +570,7 @@
 				press="onclearMatTBSFilter"/>
 		</OverflowToolbar>
 		<smartFilterBar:SmartFilterBar beforeVariantFetch="beforeVariantSave" afterVariantLoad="afterVariantLoad" id="smartFilterBarTBS2"
-			smartVariant="__SVM023" useToolbar="false" entitySet="openPOParameters" liveMode="false" persistencyKey="SmartFilter_Explored23"
+			useToolbar="false" entitySet="openPOParameters" liveMode="false" persistencyKey="SmartFilter_Explored23"
 			visible="{filterShown}" assignedFiltersChanged="onAssignedFiltersChanged2" showFilterConfiguration="false">
 			<smartFilterBar:controlConfiguration>
 				<smartFilterBar:ControlConfiguration key="MyOwnFilterFieldTBS0" index="0" label="{i18n>PoNum}" groupId="_BASIC" width="100px"
