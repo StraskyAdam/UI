@@ -1,31 +1,31 @@
 sap.ui.define([
 	"sap/ui/core/mvc/Controller",
 	"sap/m/Dialog",
-	"sap/m/DialogType",
 	"sap/m/Button",
-	"sap/m/ButtonType",
 	"sap/m/Label",
-	"sap/m/MessageToast",
 	"sap/m/Text",
 	"sap/ui/core/format/NumberFormat",
-	"sap/m/TextArea",
 	"sap/ui/model/Filter",
 	"sap/ui/model/FilterOperator",
 	"sap/m/MessageBox",
 	"com/takeda/Accrual_UI5/model/formatter",
 	"com/takeda/Accrual_UI5/model/common",
 	"sap/ui/model/json/JSONModel",
-	"sap/ui/model/resource/ResourceModel",
 	"sap/ui/export/library",
 	"sap/ui/export/Spreadsheet",
 	"com/takeda/Accrual_UI5/model/poValueHelp",
 	"com/takeda/Accrual_UI5/model/lineItemValueHelp",
 	"com/takeda/Accrual_UI5/model/supplierValueHelp",
-	"../utils/Constants"
-], function (Controller, Dialog, DialogType, Button, ButtonType, Label, MessageToast, Text, NumberFormat, TextArea, Filter,
+	"../utils/Constants",
+	"sap/ui/core/BusyIndicator",
+	"sap/m/library"
+], function (Controller, Dialog, Button, Label, Text, NumberFormat, Filter,
 	FilterOperator, MessageBox,
-	formatter, common, JSONModel, ResourceModel, exportLibrary, Spreadsheet, poValueHelp, lineItemValueHelp, supplierValueHelp, Constants) {
+	formatter, common, JSONModel, exportLibrary, Spreadsheet, poValueHelp, lineItemValueHelp, supplierValueHelp, Constants,
+	BusyIndicator, mobileLibrary) {
 	"use strict";
+
+	const { DialogType, ButtonType } = mobileLibrary;
 	var oController, poValue, percentCal, tAmount, jsonArray = [],
 		spathg,
 		userDecimalFormat, aribaLink, oTableBatch, userModel, sCETDateTime,
@@ -236,8 +236,6 @@ sap.ui.define([
 			common.getConfigValues(oController);
 			// Get the Country Configuration
 			this.getCountryConfig();
-			// Get the Dashboard Data for the Users
-			this.dashboardData();
 			// Get the Timeline information
 			this.getTimelineData();
 			// Change the cell color ( editable )
@@ -273,10 +271,6 @@ sap.ui.define([
 				oController.getView().byId("totalPOClosureMater").setEditable(false);
 				oController.getView().byId("saveBtnThre").setVisible(false);
 				this.getView().byId("saveBtn").setVisible(false);
-				//  oController.getView().byId("threPOClosureCheckBox").setEditable(true);
-				//oController.getView().byId("totalPOClosureMater").setEditable(true);
-				//  oController.getView().byId("saveBtnThre").setVisible(true);
-				//  this.getView().byId("saveBtn").setVisible(true);
 			} else {
 				oController.getView().byId("threPOClosureCheckBox").setEditable(true);
 				oController.getView().byId("totalPOClosureMater").setEditable(true); //gree
@@ -287,10 +281,6 @@ sap.ui.define([
 			// Initially set the Mark as Reviewed button to false
 			this.getView().byId("saveBtn").setEnabled(false);
 			this.getView().byId("saveBtnThre").setEnabled(false); //gree 
-
-			var oRouter = this.getOwnerComponent().getRouter();
-			// Route to Current Stock View    
-			oRouter.getRoute("BusinessPage").attachPatternMatched(this.onObjectMatched, this);
 
 			// Show Busy indicator for 2 seconds 
 			setTimeout(() => {
@@ -449,81 +439,6 @@ sap.ui.define([
 
 		},
 
-		// Get the Dashboard data for the logged in user.
-		dashboardData: function () {
-			/*
-			// Get the dashboard Model
-			var dashModel = this.getOwnerComponent().getModel("dashboardModel");
-			this.getView().byId("ExTable").setModel(dashModel);
-			var dashJSONModel = new sap.ui.model.json.JSONModel();
-			var dashTableId = oController.getView().byId("ExTable");
-			var dashTableArr = [];
-			// Reading the Dashboard Service
-			dashModel.read("/dashboardPOParameters(IP_EMAIL='" + emailId + "',IP_POOWNER='" + loginUserRole + "')/Results", {
-				urlParameters: {
-					"$top": 1000
-				},
-				success: function (oData, oResponse) {
-					for (var k in oData.results) {
-						var dashArray = {};
-						var userDecimalData = oController.userDecimalFormat;
-						var pocount = parseInt(oData.results[k].POCOUNT);
-						dashArray.POCOUNT1 = pocount;
-						// // Format the amount as per the User's decimal notation
-						dashArray.POCOUNT = formatter.formatCurrencyDashboard(userDecimalData, pocount);
-						dashArray.microMaxValu = parseInt(oData.results[k].POCOUNT);
-						//dashArray.POCOUNT = oData.results[k].POCOUNT;
-						dashArray.POCURRENCY = oData.results[k].POCURRENCY;
-						var serpocount = parseInt(oData.results[k].SERVPOCOUNT);
-						dashArray.SERVPOCOUNT1 = serpocount;
-						// // Format the amount as per the User's decimal notation
-						dashArray.SERVPOCOUNT = formatter.formatCurrencyDashboard(userDecimalData, serpocount);
-						dashArray.microMaxValu = parseInt(oData.results[k].SERVPOCOUNT);
-						// dashArray.SERVPOCOUNT = oData.results[k].SERVPOCOUNT;
-						var matpocount = parseInt(oData.results[k].MATPOCOUNT);
-						dashArray.MATPOCOUNT1 = matpocount;
-						// // Format the amount as per the User's decimal notation
-						dashArray.MATPOCOUNT = formatter.formatCurrencyDashboard(userDecimalData, matpocount);
-						dashArray.microMaxValu = parseInt(oData.results[k].MATPOCOUNT);
-						// dashArray.MATPOCOUNT = oData.results[k].MATPOCOUNT;
-						var poAmount = parseInt(oData.results[k].TOTPOAMOUNT);
-						dashArray.TOTPOAMOUNT1 = poAmount;    
-						// // Format the amount as per the User's decimal notation
-						dashArray.TOTPOAMOUNT = formatter.formatCurrencyDashboard(userDecimalData, poAmount);
-						dashArray.microMaxValu = parseInt(oData.results[k].TOTPOAMOUNT);
-						var accAmount = parseInt(oData.results[k].TOTACCAMOUNT);
-						dashArray.TOTACCAMOUNT1 = accAmount;
-						// // Format the amount as per the User's decimal notation
-						dashArray.TOTACCAMOUNT = formatter.formatCurrencyDashboard(userDecimalData, accAmount);
-						dashArray.microAccValu = parseInt(oData.results[k].TOTACCAMOUNT);
-						var invAmount = parseInt(oData.results[k].TOTINVAMOUNT);
-						dashArray.TOTINVAMOUNT1 = invAmount;
-						// // Format the amount as per the User's decimal notation
-						dashArray.TOTINVAMOUNT = formatter.formatCurrencyDashboard(userDecimalData, invAmount);
-						dashArray.microInvValu = parseInt(oData.results[k].TOTINVAMOUNT);
-						var grpending = parseInt(oData.results[k].GRPENDING);
-						dashArray.GRPENDING1 = grpending;
-						
-						// // Format the amount as per the User's decimal notation
-						dashArray.GRPENDING = formatter.formatCurrencyDashboard(userDecimalData, grpending);
-						dashTableArr.push(dashArray);
-					}
-					if (oData.results != undefined) {
-						// If the record count > 5, then show only 5 as Row visible count
-						var dashTableLength = oData.results.length > 5 ? 5 : oData.results.length;
-						dashTableId.setVisibleRowCount(dashTableLength);
-					}
-					dashJSONModel.setData(dashTableArr);
-					dashJSONModel.setSizeLimit(50000);
-					dashTableId.setModel(dashJSONModel, "tradeJsn");
-				},
-				error: function (e) {
-					common.displayErrorMessage(oController);
-				}
-			});
-			*/
-		},
-
 		getAllServiceTableRecordsThr: function (oEvent) {
 			sap.ui.core.BusyIndicator.show(0);
 			oController.defThhIS = $.Deferred();
@@ -614,9 +529,6 @@ sap.ui.define([
 				timeZone: "Europe/Berlin"
 			}));
 
-			// var mont = month[d.getMonth()];
-			// var year = d.getFullYear();
-			// var yearMon = mont + " " + year;
 			if (d.getDate() < 7) {
 				var mon = month[(d.getMonth(d.setMonth(d.getMonth() - 1)))];
 				if (mon == "January") {
@@ -835,10 +747,6 @@ sap.ui.define([
 			// Setting the path to the Smart table
 			oSmartTableBactUpon1.setTableBindingPath(sPath);
 			oSmartTableBactUpon1.getModel().setSizeLimit(50000);
-			// oController.oSmartTableBactUpon1.getBinding("columns").refresh(true); 
-			// oController.oSmartTableBactUpon1.getModel().updateBindings();
-			// oModel.setDefaultBindingMode("TwoWay");
-
 			// get the array of columns
 			var aColumns = oSmartTableBactUpon1._oPersController.getColumnKeys();
 			// remove your property from that array
@@ -869,9 +777,6 @@ sap.ui.define([
 			if (aColumns.indexOf("ITEMNO") > -1) {
 				aColumns.splice(aColumns.indexOf("ITEMNO"), 1);
 			}
-			/*if (aColumns.indexOf("PONUMBER") > -1) {
-				aColumns.splice(aColumns.indexOf("PONUMBER"), 1);
-			}*/
 			if (aColumns.indexOf("ACCRUALMETHOD") > -1) {
 				aColumns.splice(aColumns.indexOf("ACCRUALMETHOD"), 1);
 			}
@@ -882,18 +787,10 @@ sap.ui.define([
 
 					var iCount = oEvent.getSource().getLength();
 					iTotalServicePOAbove50KCount= iCount;
-					// common.updateTableCountModel.call(this, "/PoOver50", iCount);
 					common.updateTableCountModel.call(this, "/PoOver50Services", iCount);
 
 					var aReceivedData = oEvent.getParameter('data');
-					//	iBactUpon1 = aReceivedData.results.length;
-					// allDataAct1 = aReceivedData.results;
-					// concatinating the previous allDataAct1 Array with current received data 
 					allDataAct1 = allDataAct1.concat(aReceivedData.results); // changed on 25 Oct
-					// to delete the duplicate values
-					// let newResultsArray = aReceivedData.results;
-					// let differenceArray = allDataAct1.filter(x => !newResultsArray.includes(x));
-					// allDataAct1 = differenceArray.concat(newResultsArray);
 					allDataAct1 = allDataAct1.filter((arr, index, self) => index === self.findIndex((t) =>
 						(t.PONUMBER === arr.PONUMBER && t.ITEMNO === arr.ITEMNO)));
 					// to get the length of the whole records after scrolling
@@ -904,8 +801,6 @@ sap.ui.define([
 					}
 					// If the Newly created PO ( created this month ) count > 0, then enable the icon below the table
 					common.setNewPOIconVisibility(oController, aReceivedData.results, "hboxNewPOServPOOwner");
-					// sap.ui.core.BusyIndicator.hide();
-
 				}.bind(this)
 			};
 
@@ -941,32 +836,18 @@ sap.ui.define([
 				if (oEvent.mParameters.id.split('--')[1] === 'ownerServPoNum') {
 					oController.poList.splice(oController.poList.findIndex((t) => (t.getProperty('key') === poNum)));
 					PONumSearchToken = oController.poList;
-					// var oHistoryTable = oController.getView().byId("SmartTableBactUpon1");
-					// oHistoryTable.rebindTable(true);
-
 				} else if (oEvent.mParameters.id.split('--')[1] === 'matServPoNum') {
 					oController.poMatList.splice(oController.poMatList.findIndex((t) => (t.getProperty('key') === poNum)));
 					POMatNumSearchToken = oController.poMatList;
-					// var oHistoryTable = oController.getView().byId("SmartTableBactUpon2");
-					// oHistoryTable.rebindTable(true);
-
 				} else if (oEvent.mParameters.id.split('--')[1] === 'threServPoNum') {
 					oController.poThreMatList.splice(oController.poThreMatList.findIndex((t) => (t.getProperty('key') === poNum)));
 					POThreNumSearchToken = oController.poThreMatList;
-					// var oHistoryTable = oController.getView().byId("SmartTableBthreshold");
-					// oHistoryTable.rebindTable(true);
-
 				} else if (oEvent.mParameters.id.split('--')[1] === 'matThrePoNumber') { //gree poThreMaterList
 					oController.poThreMaterList.splice(oController.poThreMaterList.findIndex((t) => (t.getProperty('key') === poNum)));
 					POThreMatNumSearchToken = oController.poThreMaterList;
-					// var oHistoryTable = oController.getView().byId("SmartTableThres2");
-					// oHistoryTable.rebindTable(true);
-
 				} else if (oEvent.mParameters.id.split('--')[1] === 'exclServPoNum') {
 					oController.poExclMatList.splice(oController.poExclMatList.findIndex((t) => (t.getProperty('key') === poNum)));
 					POExclNumSearchToken = oController.poExclMatList;
-					// var oHistoryTable = oController.getView().byId("SmartTableBinfo");
-					// oHistoryTable.rebindTable(true);
 				}
 			}
 		},
@@ -1220,33 +1101,18 @@ sap.ui.define([
 				if (oEvent.mParameters.id.split('--')[1] === 'ownerServSuppName') {
 					oController.supplierID.splice(oController.supplierID.findIndex((t) => (t.getProperty('key') === suppID)));
 					SupNameSearchToken = oController.supplierID;
-					// var oHistoryTable = oController.getView().byId("SmartTableactUpon1");
-					// oHistoryTable.rebindTable(true);
-
 				} else if (oEvent.mParameters.id.split('--')[1] === 'matServSuppName') {
 					oController.supplierMatID.splice(oController.supplierMatID.findIndex((t) => (t.getProperty('key') === suppID)));
 					SupMatNameSearchToken = oController.supplierMatID;
-					// var oHistoryTable = oController.getView().byId("SmartTableactUpon2");
-					// oHistoryTable.rebindTable(true);
-
 				} else if (oEvent.mParameters.id.split('--')[1] === 'threServSuppName') {
 					oController.supplierThreID.splice(oController.supplierThreID.findIndex((t) => (t.getProperty('key') === suppID)));
 					SupThreNameSearchToken = oController.supplierThreID;
-					// var oHistoryTable = oController.getView().byId("SmartTableBthreshold");
-					// oHistoryTable.rebindTable(true);
-
 				} else if (oEvent.mParameters.id.split('--')[1] === 'matThreSuppNames') { //gree
 					oController.supplierThreMatID.splice(oController.supplierThreMatID.findIndex((t) => (t.getProperty('key') === suppID)));
 					SupThreMatNameSearchToken = oController.supplierThreMatID;
-					// var oHistoryTable = oController.getView().byId("SmartTableThres2");
-					// oHistoryTable.rebindTable(true);
-
 				} else if (oEvent.mParameters.id.split('--')[1] === 'exclServSuppName') {
 					oController.supplierExclID.splice(oController.supplierExclID.findIndex((t) => (t.getProperty('key') === suppID)));
 					SupExclNameSearchToken = oController.supplierExclID;
-					// var oHistoryTable = oController.getView().byId("SmartTableBinfo");
-					// oHistoryTable.rebindTable(true);
-
 				}
 			}
 		},
@@ -1464,9 +1330,6 @@ sap.ui.define([
 			if (aColumns.indexOf("ITEMNO") > -1) {
 				aColumns.splice(aColumns.indexOf("ITEMNO"), 1);
 			}
-			/*if (aColumns.indexOf("PONUMBER") > -1) {
-				aColumns.splice(aColumns.indexOf("PONUMBER"), 1);
-			}*/
 			if (aColumns.indexOf("POVALUE,POCURRENCY") > -1) {
 				aColumns.splice(aColumns.indexOf("POVALUE,POCURRENCY"), 1);
 			}
@@ -1486,13 +1349,9 @@ sap.ui.define([
 
 					var iCount = oEvent.getSource().getLength();
 					iTotalMaterialPOAbove50KCount = iCount;
-					// common.updateTableCountModel.call(this, "/PoOver50", iCount);
 					common.updateTableCountModel.call(this, "/PoOver50Materials", iCount);
 
 					var aReceivedData = oEvent.getParameter('data');
-					//	iBactUpon2 = aReceivedData.results.length;
-					// allDataAct2 = aReceivedData.results;
-					// concatinating the previous allDataAct1 Array with current received data 
 					allDataAct2 = allDataAct2.concat(aReceivedData.results); // changed on 25 Oct
 
 					// to delete the duplicate values
@@ -1561,9 +1420,6 @@ sap.ui.define([
 					common.updateTableCountModel.call(this, "/PoInformation", iCount);
 				}.bind(this)
 			};
-
-			//	var obrandModel = this.getOwnerComponent().getModel("excludedPOModel");
-			//	SmartTableBinfo.setModel(obrandModel);
 		},
 		// This Method will trigger on before rebind of Threshold table
 		onBeforeRebindThresholdTable: function (oEvent) {
@@ -1641,9 +1497,6 @@ sap.ui.define([
 			if (aColumns.indexOf("ITEMNO") > -1) {
 				aColumns.splice(aColumns.indexOf("ITEMNO"), 1);
 			}
-			/*if (aColumns.indexOf("PONUMBER") > -1) {
-				aColumns.splice(aColumns.indexOf("PONUMBER"), 1);
-			}*/
 			if (aColumns.indexOf("ACCRUALMETHOD") > -1) {
 				aColumns.splice(aColumns.indexOf("ACCRUALMETHOD"), 1);
 			}
@@ -1657,14 +1510,7 @@ sap.ui.define([
 					common.updateTableCountModel.call(this, "/PoUnder50Services", iCount);
 
 					var aReceivedData = oEvent.getParameter('data');
-					//	iBactUpon1 = aReceivedData.results.length;
-					// allDataAct1 = aReceivedData.results;
-					// concatinating the previous allDataAct1 Array with current received data 
 					allDataThre1 = allDataThre1.concat(aReceivedData.results); // changed on 25 Oct
-					// to delete the duplicate values
-					// let newResultsArray = aReceivedData.results;
-					// let differenceArray = allDataAct1.filter(x => !newResultsArray.includes(x));
-					// allDataAct1 = differenceArray.concat(newResultsArray);
 					allDataThre1 = allDataThre1.filter((arr, index, self) => index === self.findIndex((t) =>
 						(t.PONUMBER === arr.PONUMBER && t.ITEMNO === arr.ITEMNO)));
 					// to get the length of the whole records after scrolling
@@ -1678,9 +1524,6 @@ sap.ui.define([
 					// sap.ui.core.BusyIndicator.hide();
 				}.bind(this)
 			};
-			//var oThreshModel = this.getOwnerComponent().getModel("thresholdModel");
-			//	SmartTableBthre.setModel(oThreshModel);
-
 		},
 
 		//gree start
@@ -1737,9 +1580,6 @@ sap.ui.define([
 			if (aColumns.indexOf("ITEMNO") > -1) {
 				aColumns.splice(aColumns.indexOf("ITEMNO"), 1);
 			}
-			/*if (aColumns.indexOf("PONUMBER") > -1) {
-				aColumns.splice(aColumns.indexOf("PONUMBER"), 1);
-			}*/
 			if (aColumns.indexOf("POVALUE,POCURRENCY") > -1) {
 				aColumns.splice(aColumns.indexOf("POVALUE,POCURRENCY"), 1);
 			}
@@ -1753,10 +1593,6 @@ sap.ui.define([
 				aColumns.splice(aColumns.indexOf("AMOUNTACCRUED,POCURRENCY"), 1);
 			}
 			SmartTableBthre1._oPersController.mProperties.columnKeys = aColumns;
-
-			//	var oThreshModel = this.getOwnerComponent().getModel("thresholdModel");
-			//	SmartTableBthre1.setModel(oThreshModel);
-
 			mBindingParams.events = {
 
 				"dataReceived": function (oEvent) {
@@ -1766,8 +1602,6 @@ sap.ui.define([
 					common.updateTableCountModel.call(this, "/PoUnder50Materials", iCount);
 
 					var aReceivedData = oEvent.getParameter('data');
-					//	iBactUpon2 = aReceivedData.results.length;
-					// allDataAct2 = aReceivedData.results;
 					// concatinating the previous allDataAct1 Array with current received data 
 					allDataThre2 = allDataThre2.concat(aReceivedData.results); // changed on 25 Oct
 
@@ -1788,7 +1622,6 @@ sap.ui.define([
 					// mvp2 changes end
 					// If the Newly created PO ( created this month ) count > 0, then enable the icon below the table
 					common.setNewPOIconVisibility(oController, aReceivedData.results, "hboxNewPOMatPOOwnerThr");
-					// sap.ui.core.BusyIndicator.hide();
 				}.bind(this)
 			};
 		},
@@ -1817,9 +1650,6 @@ sap.ui.define([
 				}
 
 				var tAmount1 = tAmount;
-				// if (parseFloat(tAmount) > parseFloat(poValue)) {
-				// 	tAmount = poValue.toString();
-				// }
 			}
 			var poNum = oEvent.getSource().getParent().getBindingContext().getObject().PONUMBER;
 			var itemNo = oEvent.getSource().getParent().getBindingContext().getObject().ITEMNO;
@@ -1972,9 +1802,6 @@ sap.ui.define([
 				}
 
 				var tAmount1 = tAmount;
-				// if (parseFloat(tAmount) > parseFloat(poValue)) {
-				// 	tAmount = poValue.toString();
-				// }
 			}
 			var poNum = oEvent.getSource().getParent().getBindingContext().getObject().PONUMBER;
 			var itemNo = oEvent.getSource().getParent().getBindingContext().getObject().ITEMNO;
@@ -2181,11 +2008,6 @@ sap.ui.define([
 						oEvent.getSource().getParent().getCells()[k].setValue("");
 						// return;
 					}
-					// 	else if(tWork.includes('.') && tWork.split('.')[1].length > 1){
-					// 	// oEvent.getSource().getParent().getCells()[k].setValueState("Error");
-					// 	// oEvent.getSource().getParent().getCells()[k].setValueStateText("Percentage should not be more than 1 decimal");
-					// 	oEvent.getSource().getParent().getCells()[k].setValue("");
-					// }
 					else {
 						oEvent.getSource().getParent().getCells()[k].setValueState("None");
 						oEvent.getSource().getParent().getCells()[k].setValueStateText("");
@@ -2211,11 +2033,6 @@ sap.ui.define([
 						oEvent.getSource().getParent().getCells()[k].setValue("");
 						return;
 					}
-					// else if(tWork.includes('.') && tWork.split('.')[1].length > 1){
-					// 	oEvent.getSource().getParent().getCells()[k].setValueState("Error");
-					// 	oEvent.getSource().getParent().getCells()[k].setValueStateText("Percentage should not be more than 1 decimal");
-					// 	oEvent.getSource().getParent().getCells()[k].setValue("");
-					// }
 					else {
 						oEvent.getSource().getParent().getCells()[k].setValueState("None");
 						oEvent.getSource().getParent().getCells()[k].setValueStateText("");
@@ -2394,20 +2211,6 @@ sap.ui.define([
 					oEvent.getSource().getParent().getCells()[k].setText(amtTAccruedUSD);
 				}
 			}
-			// if (allDataThre1.length > 0) {      //march
-			// 	var jsonIndex = oEvent.getSource().getParent().getIndex();
-			// 	// var jsonIndex = allDataThre1.findIndex(t => (t.PONUMBER === poNum && t.LINEITEM === itemNo));
-			// 	if (jsonIndex >= 0) {
-			// 		allDataThre1[jsonIndex].TOTWRKCOMPPER = tWork;
-			// 		allDataThre1[jsonIndex].TOTWRKCOMPAMT = amountCal;
-			// 		allDataThre1[jsonIndex].AMOUNTACCRUED = amtTAccrued;
-			// 		allDataThre1[jsonIndex].TOTWRKCOMPAMT_USD = amountCalUSD;
-			// 		allDataThre1[jsonIndex].AMOUNTACCRUED_USD = amtTAccruedUSD;
-			// 		// thresholdArray[jsonIndex].TOTALWORKCOMPLPERCENT = tWork;
-			// 		// thresholdArray[jsonIndex].TOTALWORKCOMPLTODATE = parseFloat(amountCal);
-			// 	}
-			// }
-
 			if (jsonArrayfinal2.length > 0) {
 				var jsonIndex = jsonArrayfinal2.findIndex(t => (t.PONUMBER === poNum && t.LINEITEM === itemNo));
 				if (jsonIndex > 0) {
@@ -2543,9 +2346,6 @@ sap.ui.define([
 						0) {
 						oEvent.getSource().getParent().getCells()[k].setText(oController.geti18nText("wtd"));
 					}
-					// else if (oTableBatch.getColumns()[k].getId().split("-")[2] === "markAsReviewedTabTBS") {
-					// 	oEvent.getSource().getParent().getCells()[k].setSelected(false);
-					// }
 					// Start of change on 11 nov
 					var selIndex = oEvent.getSource().getParent().getIndex();
 					// Get the selected Indexes ( Remove if it is already in the selected list)
@@ -2682,9 +2482,6 @@ sap.ui.define([
 					if (oEvent.getSource().getParent().getCells()[k] && oEvent.getSource().getParent().getCells()[k].sId.search("totalAccMet") >= 0) {
 						oEvent.getSource().getParent().getCells()[k].setText(oController.geti18nText("wtd"));
 					}
-					// else if (oTableBatch.getColumns()[k].getId().split("-")[2] === "markAsReviewedTab") {
-					// 	oEvent.getSource().getParent().getCells()[k].setSelected(false);
-					// }
 					// Start of change on 11 nov
 					var selIndex = oEvent.getSource().getParent().getIndex();
 					// Get the selected Indexes ( Remove if it is already in the selected list)
@@ -2932,31 +2729,12 @@ sap.ui.define([
 			oController.TabPat = oEvent.getSource();
 			if (oController.selectedTableID === "actUponB1") {
 				oController.onPressMarkPOClosureDialog();
-				//oController.PoPath.setEnabled(true); //fix for scrollbar issue  aod405 checkbox dissable 
-				// oController.PoPath.getParent().mAggregations.cells[14].setEnabled(true);
-				//oController.PoPath.getParent().mAggregations.cells[15].setEnabled(true);
-				//oController.PoPath.getParent().mAggregations.cells[21].setEnabled(true);
 			} else if (oController.selectedTableID === "MatTableB") {
 				oController.onSelectContinuePOClosureMat();
-				//oController.PoPath.setEnabled(true); //fix for scrollbar issue  aod405 checkbox dissable 
-				// oController.PoPath.getParent().mAggregations.cells[14].setEnabled(true);
-				//oController.PoPath.getParent().mAggregations.cells[15].setEnabled(true);
-				//oController.PoPath.getParent().mAggregations.cells[21].setEnabled(true);
-
 			} else if (oController.selectedTableID === "thrTab") {
 				oController.onSelectPOClosureSThre();
-				//oController.PoPath.setEnabled(true); //fix for scrollbar issue  aod405 checkbox dissable 
-				//  oController.PoPath.getParent().mAggregations.cells[14].setEnabled(true);
-				//oController.PoPath.getParent().mAggregations.cells[15].setEnabled(true);
-				//oController.PoPath.getParent().mAggregations.cells[21].setEnabled(true);
-
 			} else if (oController.selectedTableID === "MatTableBThrs") {
 				oController.onSelectContinePOClosureMaterThre();
-				//oController.PoPath.setEnabled(true); //fix for scrollbar issue  aod405 checkbox dissable 
-				//oController.PoPath.getParent().mAggregations.cells[14].setEnabled(true);
-				//oController.PoPath.getParent().mAggregations.cells[15].setEnabled(true);
-				//oController.PoPath.getParent().mAggregations.cells[21].setEnabled(true);
-
 			}
 		},
 		// <!--MVP2 changes Start of Code-->
@@ -4387,22 +4165,6 @@ sap.ui.define([
 				InvoiceValueAmt = parseFloat(Formatval);
 
 			}
-			/*if ((parseFloat(GoodsReceivedAmt)) > (parseFloat(InvoiceValueAmt))) {
-				ErrorAmtFlag = 1;
-			}
-			if (ErrorAmtFlag == 1) {
-				MessageBox.error(
-					"Material PO’s cannot be closed when the Goods Receipted amount is greater than the invoiced amount. Please adjust the good receipted amount to equal the invoiced amount prior to closing the PO in Ariba."
-				)
-				sap.ui.core.BusyIndicator.hide();
-				oController.getView().byId('SmartTableThres2').getTable().removeSelectionInterval(selIndex, selIndex);
-				oController.PoPath.setEnabled(true);
-				oController.PoPath.setSelected(false);
-				oController._oPopUpDialog3.close();
-				oController._oPopUpDialog3 = [];
-				return;
-			}*/
-			// oController.PoPath.setEnabled(false);
 			if (allDataThre2.length > 0) {
 				allDataThre2.forEach((data) => {
 					if (data['PONUMBER'] === tableRowPONumber && data['ITEMNO'] === tableRowItemNumber) {
@@ -6235,24 +5997,7 @@ sap.ui.define([
 
 				}
 			}
-
-			// END of SUZ9125
-			/*if (selectAll == true) {
-																					var SelArr = [];
-																					sap.ui.core.BusyIndicator.show(0);
-			
-
-																					if (jsonArray.length > 0) {
-																						oController.getView().byId("saveBtn").setEnabled(true);
-																					}
-																					sap.ui.core.BusyIndicator.hide();
-																				}*/
 			if (selectAll === true) {
-				// jsonArray = [];
-				//sap.ui.core.BusyIndicator.show(0);
-				/*	if (oEvent.getSource().getSelectedIndices().length === aTableData.length) {
-						this.onMarkAsReviewedSelect(oEvent, str);
-					} else {*/
 				// Logic to get all the records 
 				if (sTableID === "actUponB1") {
 					oController.getAllServiceTableRecords(oEvent);
@@ -6280,59 +6025,6 @@ sap.ui.define([
 							sap.ui.core.BusyIndicator.hide();
 							return;
 						}
-						// ********Select All Bug Fix************
-						// var jsonArrayTemp = [];
-						// var allDataAct1Temp = [],
-						// 	iPONumberIndex;
-						// for (var i in allDataAct1) {
-						// 	allDataAct1Temp.push(allDataAct1[i]);
-						// }
-						// for (i = 0; i < allDataAct1.length; i++) {
-						// 	for (j = 0; j < jsonArray.length; j++) {
-						// 		if (allDataAct1[i].PONUMBER === jsonArray[j].PONUMBER && allDataAct1[i].ITEMNO === jsonArray[j].LINEITEM) {
-						// 			iPONumberIndex = allDataAct1Temp.indexOf(allDataAct1[i]);
-						// 			allDataAct1Temp.splice(iPONumberIndex, 1);
-
-						// 		}
-						// 	}
-						// }
-						// for (i = 0; i < allDataAct1Temp.length; i++) {
-
-						// 	if (allDataAct1Temp[i].POCLOSURE_FLAG == 0) {
-						// 		var obj = {};
-						// 		if (allDataAct1Temp[i].ACCRUALMETHOD == "Straight Line") {
-						// 			obj.ACCRUALMETHOD = "STL"
-						// 		} else if (allDataAct1Temp[i].ACCRUALMETHOD == "Work To Date") {
-						// 			obj.ACCRUALMETHOD = "WTD"
-						// 		}
-
-						// 		obj.AMOUNT_ACCURED = allDataAct1Temp[i].AMOUNTACCRUED;
-						// 		allDataAct1Temp
-						// 		obj.EMAILID = allDataAct1Temp[i].PO_PREPARER;
-						// 		obj.LINEITEM = allDataAct1Temp[i].ITEMNO;
-						// 		obj.MARKASREVIEWED = "X";
-						// 		obj.PONUMBER = allDataAct1Temp[i].PONUMBER;
-						// 		obj.PO_CLOSURE = allDataAct1Temp[i].PO_CLOSURE;
-						// 		obj.REVIWED_BY = emailId;
-						// 		obj.STATUS = "Reviewed";
-						// 		if (allDataAct1Temp[i].STRAIGHTLINEMTHD == "false") {
-						// 			obj.STRAIGHTLINEMTHD = "";
-						// 		} else if (allDataAct1Temp[i].STRAIGHTLINEMTHD == "true") {
-						// 			obj.STRAIGHTLINEMTHD = "X";
-						// 		}
-						// 		obj.TOTALWORKCOMPLPERCENT = allDataAct1Temp[i].TOTWRKCOMPPER;
-						// 		obj.TOTALWORKCOMPLTODATE = allDataAct1Temp[i].TOTWRKCOMPAMT;
-						// 		obj.WORKCOMPLASTMONTHAMT = allDataAct1Temp[i].TOTWRKCOMPAMT_COCDECURR;
-						// 		obj.WORKCOMPLASTMONTHCURR = allDataAct1Temp[i].POCURRENCY;
-						// 		obj.WORK_ENDDATE = allDataAct1Temp[i].WRKENDDATE;
-						// 		obj.WORK_STARTDATE = allDataAct1Temp[i].WRKSTRTDATE;
-						// 		jsonArrayTemp.push(obj);
-						// 	}
-						// }
-						// for (var i in jsonArrayTemp) {
-						// 	jsonArray.push(jsonArrayTemp[i]);
-						// }
-						// ******************************************
 						for (i = 0; i < allDataAct1.length; i++) {
 
 							if (allDataAct1[i].POCLOSURE_FLAG == 0) {
@@ -6377,25 +6069,6 @@ sap.ui.define([
 
 				} else if (sTableID === "MatTableB") {
 					$.when(oController.defActM).done(function () {
-						/*	for (var i = 0; i < oEvent.getSource().mAggregations.rows[0].mAggregations.cells.length; i++) {
-								if (oEvent.getSource().mAggregations.rows[0].mAggregations.cells[i].sId.split("-")[2] === "totalPOClosureMat") {
-									var Index1 = i;
-								}
-							}
-							var rowsLength = oEvent.getSource().getParent().getTable().getRows().length;
-							var gettingInternalTable = oEvent.getSource().getParent().getTable("actUponB2"),
-									oSelIndices = gettingInternalTable.getSelectedIndices();
-							for (var i = 0; i < oSelIndices.length; i++) {
-								var lv_selIndex = oSelIndices[i];
-								var POClosure = gettingInternalTable.getContextByIndex(lv_selIndex).getProperty("POCLOSURE_FLAG");
-								if (POClosure == 1) {
-									lv_selIndex = parseInt(lv_selIndex);
-									SelArr.push(lv_selIndex);
-
-								}
-							}
-							var selectedIndices1 = oController.getView().byId("SmartTableBactUpon2").getTable().getSelectedIndices();
-							*/
 						var Act2Count = 0;
 						for (i = 0; i < allDataAct2.length; i++) {
 
@@ -6416,8 +6089,6 @@ sap.ui.define([
 							return;
 						}
 						for (i = 0; i < allDataAct2.length; i++) {
-							/*	var oContext = oController.getView().byId("SmartTableBactUpon2").getTable().getContextByIndex(
-									selectedIndices1[i]).getObject();*/
 							if (allDataAct2[i].POCLOSURE_FLAG == 0) {
 								var obj = {};
 								if (allDataAct2[i].ACCRUALMETHOD == "Straight Line") {
@@ -6444,11 +6115,7 @@ sap.ui.define([
 									obj.STRAIGHTLINEMTHD = "";
 								}
 								obj.TOTALWORKCOMPLPERCENT = allDataAct2[i].TOTWRKCOMPPER;
-								//	obj.TOTALWORKCOMPLTODATE = allDataAct2[i].GRVALUE;
-								//obj.WORKCOMPLASTMONTHAMT = allDataAct2[i].TOTWRKCOMPAMT_COCDECURR;
 								obj.WORKCOMPLASTMONTHCURR = allDataAct2[i].POCURRENCY;
-								//obj.WORK_ENDDATE = allDataAct2[i].WRKENDDATE;
-								//obj.WORK_STARTDATE = allDataAct2[i].WRKSTRTDATE;
 								jsonArray.push(obj);
 							}
 						}
@@ -6460,20 +6127,8 @@ sap.ui.define([
 						sap.ui.core.BusyIndicator.hide();
 					});
 				}
-
-				/*	}*/
-				// Below code will be called during deselect
-				// } else if (oEvent.mParameters.rowIndex === -1) {
-				// }else if (oEvent.getSource().mProperties.selectedIndex === -1) { // Commented SUZ9125
-				//this.onMarkAsReviewedSelect(oEvent, str);
-
-				//	sap.ui.core.BusyIndicator.hide();
 			} else if (deselectFlag === true) { // Added SUZ9125
-				// for(var i in oEvent.mParameters.rowIndices){
-				// var removeIndex = oEvent.mParameters.rowIndices[i];
-
 				if (oEvent.mParameters.rowIndices.length === 1) {
-					// var removeIndex = this.getSelectedIndex(oEvent, aTableData); // Comented SUZ9125
 					var removeIndex = this.getDeSelectedIndex(oEvent, aTableData, deSelectIndex); // Added SUZ9125
 					if (removeIndex === -1) {
 						return;
@@ -6500,7 +6155,6 @@ sap.ui.define([
 					}
 					var rowsLength = oEvent.getSource().getParent().getTable().getRows().length;
 					var gettingInternalTable = oEvent.getSource().getParent().getTable("actUponB1"),
-						//gettingAllRows = gettingInternalTable.getRows(),
 						oSelIndices = gettingInternalTable.getSelectedIndices(),
 						selIndex = oEvent.getSource().getSelectedIndex();
 					//oSelIndices will have index of the rows
@@ -6535,7 +6189,6 @@ sap.ui.define([
 					}
 					var rowsLength = oEvent.getSource().getParent().getTable().getRows().length;
 					var gettingInternalTable = oEvent.getSource().getParent().getTable("actUponB2"),
-						//gettingAllRows = gettingInternalTable.getRows(),
 						oSelIndices = gettingInternalTable.getSelectedIndices(),
 						selIndex = oEvent.getSource().getSelectedIndex();
 					//oSelIndices will have index of the rows
@@ -6569,10 +6222,7 @@ sap.ui.define([
 				oController.getSelectedData(oEvent, str, aTableData);
 				// Push to the Global Variable JSONARRAY
 				oController.populateGlobalArray(str, 1);
-				// if (oEvent.getSource().mProperties.selectedIndex === -1) { // Commented SUZ9125
 				if (deselectFlag === true) { // Added SUZ9125
-					// var removeIndex = oEvent.mParameters.rowIndex;
-					// var removeIndex = this.getSelectedIndex(oEvent, aTableData); // Commented SUZ9125
 					var removeIndex = this.getDeSelectedIndex(oEvent, aTableData, deSelectIndex); // Added SUZ9125
 					var remSelectedRowData = aTableData[removeIndex];
 					jsonArray = jsonArray.filter(function (jsonArray) {
@@ -6590,27 +6240,19 @@ sap.ui.define([
 				oController.getView().byId("recordMat").setVisible(false);
 			}
 			// MVP2 changes End of Code
-			//console.log(jsonArray);
 		},
 		// Method to rebind tables
 		rebindTables: function () {
-			var oHistoryTable = oController.getView().byId("SmartTableBactUpon1");
-			oHistoryTable.rebindTable(true);
-			var oHistoryTable2 = oController.getView().byId("SmartTableBactUpon2");
-			oHistoryTable2.rebindTable(true);
-			var oHistoryTable3 = oController.getView().byId("SmartTableBthreshold");
-			oHistoryTable3.rebindTable(true);
-			var oHistoryTable4 = oController.getView().byId("SmartTableThres2");
-			oHistoryTable4.rebindTable(true);
-
-			// oController.getOwnerComponent().getModel().refresh(true);
-			// oController.getView().byId("SmartTableBactUpon1").getModel().refresh(true);
-
+			["SmartTableBactUpon1", "SmartTableBactUpon2", "SmartTableBthreshold", "SmartTableThres2"].forEach(function (sId) {
+				var oSmartTable = oController.byId(sId);
+				if (oSmartTable.isInitialised()) {
+					oSmartTable.rebindTable(true);
+				}
+			});
 		},
 		// Calling the Edge Service
 		saveData: function (oData, oResponse) {
 				var j;
-				//let iTotalAboveCount = oController.totalAbove50KCount - oController.reviewedCount; 
 				let iTotalAboveCount = (iTotalServicePOAbove50KCount + iTotalMaterialPOAbove50KCount) - oController.reviewedCount;
 				let sMessage = oController.geti18nText('message.submitted') + "\n\n" +
 								oController.geti18nText('message.submitted.details') + iTotalAboveCount;
@@ -6718,7 +6360,6 @@ sap.ui.define([
 				data: JSON.stringify(jsonData),
 				success: function (data, Response) {
 					if (data.EX_CODE === 1) {
-						oController.dashboardData();
 						oController.getView().byId("saveBtn").setEnabled(false);
 						oController.rebindTables();
 						jsonArray = [];
@@ -6728,7 +6369,6 @@ sap.ui.define([
 						oController.getView().byId("recordMat").setVisible(false);
 						// MVP2 changes End of Code
 					} else {
-						// MessageBox.error("Error while updating in EDGE. Please try after some time");
 						common.displayErrorMessage(oController);
 						oController.rebindTables();
 						jsonArray = [];
@@ -6736,7 +6376,6 @@ sap.ui.define([
 
 				},
 				error: function (error) {
-					// MessageBox.error("Error while updating in EDGE. Please try after some time");
 					common.displayErrorMessage(oController);
 					oController.rebindTables();
 					jsonArray = [];
@@ -6744,44 +6383,8 @@ sap.ui.define([
 			});
 
 		},
-		// Get the count of pending and reviewed POs
-		// populateReviewedCount: function (oData) {
-		// 	var mjsonArray = {},
-		// 		data;
-		// 	var reviewedCount = oController.reviewedCount;
-		// 	var pendingCount = oController.pendingCount;
-		// 	if (oData.results === undefined) {
-		// 		data = oData;
-		// 	} else {
-		// 		data = oData.results;
-		// 	}
-		// 	for (var i in data) {
-		// 		mjsonArray = jsonArray.filter(function (jsonArray) {
-		// 			return jsonArray.PONUMBER === data[i].PONUMBER &&
-		// 				jsonArray.LINEITEM === data[i].ITEMNO;
-		// 		})[0];
-		// 		if (mjsonArray) {
-		// 			if (mjsonArray.STATUS === "Reviewed") {
-		// 				reviewedCount = reviewedCount + 1;
-		// 			} else {
-		// 				pendingCount = pendingCount + 1;
-		// 			}
-		// 		} else {
-		// 			if (data[i].STATUS === "Reviewed") {
-		// 				reviewedCount = reviewedCount + 1;
-		// 			} else {
-		// 				pendingCount = pendingCount + 1;
-		// 			}
-		// 		}
-
-		// 	}
-		// 	oController.reviewedCount = reviewedCount;
-		// 	oController.pendingCount = pendingCount;
-		// },
-		// gree start
 		saveData2: function (oData, oResponse) {
 			var i, j;
-			//	let iTotalUnderCount = oController.totalUnder50KCount - oController.reviewedCount;
 			let iTotalUnderCount = (iTotalServicePOUnder50KCount + iTotalMaterialPOUnder50KCount) - oController.reviewedCount;		
 			let sMessage = oController.geti18nText('message.submitted') + "\n\n" +
 						oController.geti18nText('message.submitted.details') + iTotalUnderCount;
@@ -6889,7 +6492,6 @@ sap.ui.define([
 					var selIndices = oController.getView().byId('SmartTableBthreshold').getTable().getSelectedIndices();
 					var selIndices1 = oController.getView().byId('SmartTableThres2').getTable().getSelectedIndices();
 					if (data.EX_CODE === 1) {
-						oController.dashboardData();
 						oController.getView().byId("saveBtnThre").setEnabled(false);
 						for (var i = 0; i < selIndices.length; i++) {
 							//debugger;
@@ -6898,11 +6500,6 @@ sap.ui.define([
 
 						oController.rebindTables();
 						jsonArrayfinal2 = [];
-
-						//var oHistoryTable = oController.getView().byId("SmartTableBthreshold"); //march
-						//	oHistoryTable.rebindTable(true);
-
-						//	oController.getView().byId("recordThre").setVisible(false);
 						MessageBox.information(sMessage);
 						// MVP2 changes Start of Code
 						oController.getView().byId("recordThre").setVisible(false);
@@ -7049,11 +6646,6 @@ sap.ui.define([
 		},
 		// Method will trigger on press of mark as reviewed
 		onApproveDialogPress: function (oEvent) {
-			// var oModelcutOff = this.getOwnerComponent().getModel("cutOffModel");
-			// oModelcutOff.read("/cutoff", {
-			// 	urlParameters: {
-			// 		"$top": 1000
-			// 	},
 			sap.ui.core.BusyIndicator.show(0);
 			$.ajax({
 				type: "POST",
@@ -7133,12 +6725,6 @@ sap.ui.define([
 													0].PO_CLOSURE)
 										)) {
 
-										// if ((jsonArrayfinal.length > 0) && ((amount !== allDataAct1[i].TOTWRKCOMPAMT.toString()) ||
-										// 		(jsonArrayfinal[0].TOTALWORKCOMPLPERCENT.toString() !== allDataAct1[i].TOTWRKCOMPPER.toString()))) {
-
-										//if ((jsonArrayfinal.length > 0) && ((jsonArrayfinal[0].TOTALWORKCOMPLTODATE !== parseFloat(allDataAct1[i].TOTWRKCOMPAMT)) ||
-										// if ((jsonArrayfinal.length > 0) && ((jsonArrayfinal[0].TOTALWORKCOMPLTODATE.toString() !== allDataAct1[i].TOTWRKCOMPAMT.toString()) ||
-										// 		(jsonArrayfinal[0].TOTALWORKCOMPLPERCENT.toString() !== allDataAct1[i].TOTWRKCOMPPER.toString()))) {
 										sapPOStr = {};
 										sCETDateTime = new Date().toLocaleString("en-US", {
 											timeZone: "Europe/Berlin"
@@ -7151,8 +6737,6 @@ sap.ui.define([
 										sapPOStr.ItemNo = jsonArrayfinal[0].LINEITEM;
 										sapPOStr.WtdAmount = jsonArrayfinal[0].TOTALWORKCOMPLTODATE.toString();
 										sapPOStr.WtdPerc = jsonArrayfinal[0].TOTALWORKCOMPLPERCENT;
-										/*var oFloatFormatPerc = NumberFormat.getFloatInstance(),
-											WtdPerc = oFloatFormatPerc.parse(sapPOStr.WtdPerc);*/
 										var WtdPerc = parseFloat(sapPOStr.WtdPerc);
 										sapPOStr.WtdPerc = WtdPerc.toFixed(1);
 										//  If percentage is 100.00, then pass only 100 as the ECC has the length of 5 
@@ -7224,11 +6808,6 @@ sap.ui.define([
 
 		//gree start
 		onApproveDialogPressThre: function (oEvent) {
-			// var oModelcutOff = this.getOwnerComponent().getModel("cutOffModel");
-			// oModelcutOff.read("/cutoff", {
-			// 	urlParameters: {
-			// 		"$top": 1000
-			// 	},
 			sap.ui.core.BusyIndicator.show(0);
 			$.ajax({
 				type: "POST",
@@ -7310,13 +6889,6 @@ sap.ui.define([
 													0].PO_CLOSURE
 											)
 										)) {
-
-										// if ((jsonArrayfinal.length > 0) && ((amount !== allDataAct1[i].TOTWRKCOMPAMT.toString()) ||
-										// 		(jsonArrayfinal[0].TOTALWORKCOMPLPERCENT.toString() !== allDataAct1[i].TOTWRKCOMPPER.toString()))) {
-
-										//if ((jsonArrayfinal.length > 0) && ((jsonArrayfinal[0].TOTALWORKCOMPLTODATE !== parseFloat(allDataAct1[i].TOTWRKCOMPAMT)) ||
-										// if ((jsonArrayfinal.length > 0) && ((jsonArrayfinal[0].TOTALWORKCOMPLTODATE.toString() !== allDataAct1[i].TOTWRKCOMPAMT.toString()) ||
-										// 		(jsonArrayfinal[0].TOTALWORKCOMPLPERCENT.toString() !== allDataAct1[i].TOTWRKCOMPPER.toString()))) {
 										sapPOStr = {};
 										sCETDateTime = new Date().toLocaleString("en-US", {
 											timeZone: "Europe/Berlin"
@@ -7359,13 +6931,6 @@ sap.ui.define([
 												actions: [oController.geti18nText('confirm'), oController.geti18nText('cancel')],
 												emphasizedAction: MessageBox.Action.YES,
 												onClose: function (sAction) {
-													/*if (sAction === oController.geti18nText('markAll')) {
-														oController.getView().byId('SmartTableBthreshold').getTable().addSelectionInterval(0, allDataAct1.length -
-															1);
-														oController.getView().byId('SmartTableThres2').getTable().addSelectionInterval(0, allDataAct2.length -
-															1);
-														oController.askConfirmation();
-													} else */
 													if (sAction === oController.geti18nText('confirm')) {
 														oController.confirmaskConfirmation();
 													} else if (sAction === oController.geti18nText('cancel')) {
@@ -7758,17 +7323,7 @@ sap.ui.define([
 				contentType: "application/json; charset=utf-8",
 				data: JSON.stringify(jsonData),
 				success: function (data, Response) {
-
-					/*	var SerCheckedIndex = oController.SerCheckedIndex,
-							MatCheckedIndex = oController.MatCheckedIndex;
-						for (var j = 0; j < 10; j++) {
-							oController.SerCheckedPath.mAggregations.rows[j].mAggregations.cells[SerCheckedIndex].setSelected(false);
-						}
-						for (var j in allDataAct2) {
-							oController.MatCheckedPath.mAggregations.rows[j].mAggregations.cells[MatCheckedIndex].setSelected(false);
-						}*/
 					if (data.EX_CODE === 1) {
-						oController.dashboardData();
 						oController.getView().byId("saveBtn").setEnabled(false);
 						oController.rebindTables();
 						jsonArray = [];
@@ -7821,7 +7376,6 @@ sap.ui.define([
 						thresholdArray[k].ACCRUALMETHOD = "WTD";
 						thresholdArray[k].STRAIGHTLINEMTHD = "";
 					}
-					//	thresholdArray[k].AMOUNT_ACCURED = thresholdArray[k].AMOUNT_ACCURED.toString();
 				}
 
 			}
@@ -7842,7 +7396,6 @@ sap.ui.define([
 								let	sMessage = oController.geti18nText('message.submitted') + "\n\n" +
 								oController.geti18nText('message.submitted.details')  + iTotalUnderCount;
 							}
-							oController.dashboardData();
 							oController.getView().byId("saveBtnThre").setEnabled(false);
 							oController.rebindTables();
 							var oHistoryTable = oController.getView().byId("SmartTableBthreshold"); //march
@@ -7860,7 +7413,6 @@ sap.ui.define([
 							// MVP2 changes End of Code
 					} else {
 						this._errorMessageClosingPOs();
-						// common.displayErrorMessage(oController);
 						oController.rebindTables();
 						thresholdArray = [];
 						jsonArrayfinal2 = [];
@@ -7869,7 +7421,6 @@ sap.ui.define([
 				},
 				error: function (error) {
 					this._errorMessageClosingPOs();
-					// common.displayErrorMessage(oController);
 					oController.rebindTables();
 					thresholdArray = [];
 					jsonArrayfinal2 = [];
@@ -7970,17 +7521,13 @@ sap.ui.define([
 				contentType: "application/json; charset=utf-8",
 				data: JSON.stringify(mEmailExcelData),
 				success: function (data, Response) {
-					//	MessageBox.success(oController.geti18nText("anemail") + " " + emailId + " " + oController.geti18nText("anemails"));
 				},
 				error: function (error) {
-					//	MessageBox.error("Error while sending Email. Please try after some time");
 				}
 			});
 			MessageBox.information(oController.geti18nText("anemail") + " " + emailId + " " + oController.geti18nText("anemails"));
 		},
 		onVideoPress: function (url, newTab) {
-			// oController.getView().byId("videoId").setVisible(true);
-			// oController.getView().byId("videoTabId").setVisible(false);
 			var videoDialog = oController.getView().byId("vDialog");
 			// var URL = "";
 			if (!videoDialog) {
@@ -7993,8 +7540,6 @@ sap.ui.define([
 
 		},
 		onCloseRef: function () {
-			// oController.getView().byId("videoId").setVisible(false);
-			// oController.getView().byId("videoTabId").setVisible(true);
 			oController.getView().byId("vDialog").close();
 		},
 		/**

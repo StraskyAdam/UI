@@ -83,15 +83,15 @@ sap.ui.define([
 						if (oData.results[i].ROLE === "PO_OWNER") {
 							linkArr.push(oData.results[i]);
 						}
-						if (oData.results[i].ROLE !== "PO_OWNER" && checkUserLoginRole === "TBS") {
+						if (oData.results[i].ROLE !== "PO_OWNER" && checkUserLoginRole === "GF CoE") {
 							linkArr.push(oData.results[i]);
 						} else if (checkUserLoginRole.toUpperCase() === "FINANCE" && oData.results[i].ROLE.search("FINANCE") > 0) {
 							linkArr.push(oData.results[i]);
 						} else if (checkUserLoginRole.toUpperCase() === "ADMIN" && oData.results[i].ROLE.search("ADMIN") > 0) {
 							linkArr.push(oData.results[i]);
-						} else if (checkUserLoginRole.toUpperCase() === "ADMIN" && oData.results[i].ROLE === "TBS") {
+						} else if (checkUserLoginRole.toUpperCase() === "ADMIN" && oData.results[i].ROLE === "GF CoE") {
 							linkArr.push(oData.results[i]);
-						} else if (checkUserLoginRole.toUpperCase() === "FINANCE" && oData.results[i].ROLE === "TBS") {
+						} else if (checkUserLoginRole.toUpperCase() === "FINANCE" && oData.results[i].ROLE === "GF CoE") {
 							linkArr.push(oData.results[i]);
 						}
 					}
